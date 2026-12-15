@@ -1,6 +1,10 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "": {
+      "extractionState": "manual",
+      "shouldTranslate": false
+    },
     "%@ allowance": {
       "extractionState": "manual",
       "localizations": {
@@ -218,7 +222,11 @@
         }
       }
     },
-    "%lld% fewer than yesterday": {
+    "%lld%%": {
+      "extractionState": "manual",
+      "shouldTranslate": false
+    },
+    "%lld%% fewer than yesterday": {
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -229,7 +237,7 @@
         }
       }
     },
-    "%lld% more than yesterday": {
+    "%lld%% more than yesterday": {
       "extractionState": "manual",
       "localizations": {
         "es": {
@@ -239,10 +247,6 @@
           }
         }
       }
-    },
-    "%lld%%": {
-      "extractionState": "manual",
-      "shouldTranslate": false
     },
     "%lldd": {
       "extractionState": "manual",
@@ -674,6 +678,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Días"
+          }
+        }
+      }
+    },
+    "Deep work": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabajo profundo"
           }
         }
       }
@@ -2178,7 +2193,7 @@
         }
       }
     },
-    "today · 19% less than yesterday": {
+    "today · 19%% less than yesterday": {
       "extractionState": "manual",
       "localizations": {
         "es": {

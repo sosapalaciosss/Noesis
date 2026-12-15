@@ -37,6 +37,7 @@
 		3589DA1C47500E95CB177FC1 /* ShieldEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AD61BBAE47B8E081710DD3C /* ShieldEngine.swift */; };
 		360273FA1390B41A5E07FD80 /* AttemptTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 004E2855345712E5C5CC25E8 /* AttemptTracker.swift */; };
 		36EB3DBE5A90FC9F9468EA6F /* AttemptTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 004E2855345712E5C5CC25E8 /* AttemptTracker.swift */; };
+		395996096A435A9D10A30CFE /* DemoMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = C788C3D4D82E8C7A92CD7F6F /* DemoMode.swift */; };
 		39D7041FD6BF064724B4CB48 /* ProfileRuntimeState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F775B32D60AD07D4A47F26B1 /* ProfileRuntimeState.swift */; };
 		3B81A6663AAFA9548180BC1D /* TotalActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D0E5541D49EF549771DF1D2 /* TotalActivityView.swift */; };
 		3E9201BE447613B6114D8892 /* DarwinNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5B3B7A5FD08B614D440127A /* DarwinNotifier.swift */; };
@@ -232,6 +233,7 @@
 		C08D7151540E9AC1AEC5FCE4 /* SchedulesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchedulesViewModel.swift; sourceTree = "<group>"; };
 		C0F01290FEE0218B2880D878 /* project.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = project.yml; sourceTree = "<group>"; };
 		C5A3C32DEAD5992D4D64721C /* WeekdayPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekdayPicker.swift; sourceTree = "<group>"; };
+		C788C3D4D82E8C7A92CD7F6F /* DemoMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoMode.swift; sourceTree = "<group>"; };
 		CAAE6538001818CDB0418B02 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		D33C6BB016DCF4DD29731AA5 /* AttemptsBarChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttemptsBarChart.swift; sourceTree = "<group>"; };
 		D377C9149AFBEB810198A283 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -349,6 +351,7 @@
 			isa = PBXGroup;
 			children = (
 				26566C3386DC40E42A3E7B20 /* AppState.swift */,
+				C788C3D4D82E8C7A92CD7F6F /* DemoMode.swift */,
 				6C06CAC44B7123D9E0EFC33E /* HorosApp.swift */,
 				B2904028389CBD84F7B06E53 /* MainTabView.swift */,
 				5F90DC56BE2F4612A58478B6 /* RootView.swift */,
@@ -847,6 +850,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FD6BD5DC0AC32404E0077501 /* AppState.swift in Sources */,
+				395996096A435A9D10A30CFE /* DemoMode.swift in Sources */,
 				CAA423E837750EE0913D17E2 /* HorosApp.swift in Sources */,
 				2DC24DD5EF9CFAEAA1608F19 /* MainTabView.swift in Sources */,
 				8C21205F5F1E694BD5CB37CC /* RootView.swift in Sources */,

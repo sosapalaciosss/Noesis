@@ -30,6 +30,10 @@ final class AppState {
 
         DarwinNotifier.observe(HorosConstants.DarwinNotification.attemptsDidChange)
         DarwinNotifier.observe(HorosConstants.DarwinNotification.sessionDidChange)
+
+        #if targetEnvironment(simulator)
+        DemoMode.applyIfRequested(to: self)
+        #endif
     }
 
     /// Full reconciliation: authorization, live shields vs persisted state,

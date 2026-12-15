@@ -7,6 +7,9 @@ on:
       - ".github/workflows/horos-ios.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: horos-ios-${{ github.ref }}
   cancel-in-progress: true
@@ -59,3 +62,45 @@ jobs:
         if: matrix.sdk == 'iphonesimulator'
         working-directory: Horos
         run: python3 Scripts/check_strings.py build
+
+      - name: Screenshots (iPhone 6.9", Spanish and English)
+        if: matrix.sdk == 'iphonesimulator' && success()
+        working-directory: Horos
+        run: |
+          set -x
+          APP=$(ls -d build/Build/Products/Release-iphonesimulator/Horos.app)
+          BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          DEVICE=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro Max" | tail -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl status_bar "$DEVICE" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          mkdir -p shots
+          shoot () { # lang name args...
+            local lang=$1 name=$2; shift 2
+            xcrun simctl terminate "$DEVICE" "$BUNDLE" 2>/dev/null || true
+            xcrun simctl launch "$DEVICE" "$BUNDLE" -AppleLanguages "($lang)" -AppleLocale "${lang}_MX" "$@"
+            sleep 6
+            xcrun simctl io "$DEVICE" screenshot "shots/${lang}-${name}.png"
+          }
+          for lang in es en; do
+            xcrun simctl uninstall "$DEVICE" "$BUNDLE" 2>/dev/null || true
+            xcrun simctl install "$DEVICE" "$APP"
+            shoot $lang 1-onboarding
+            shoot $lang 2-session -HorosDemo -HorosDemoSession -HorosTab threshold
+            shoot $lang 3-shield -HorosDemo -HorosDemoShield -HorosTab threshold
+            shoot $lang 4-rituals -HorosDemo -HorosTab rituals
+            shoot $lang 5-sovereignty -HorosDemo -HorosTab sovereignty
+          done
+          ls -la shots
+
+      - name: Publish screenshots to the horos-screenshots branch
+        if: matrix.sdk == 'iphonesimulator' && success()
+        run: |
+          SRC=$GITHUB_WORKSPACE/Horos/shots
+          cd "$RUNNER_TEMP" && rm -rf pub && mkdir pub && cd pub
+          git init -q -b horos-screenshots
+          cp "$SRC"/*.png .
+          printf "Screenshots of %s (%s)\n" "$GITHUB_SHA" "$(date -u)" > README.md
+          git add -A
+          git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Screenshots for $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" horos-screenshots
