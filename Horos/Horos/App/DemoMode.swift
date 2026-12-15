@@ -60,6 +60,17 @@ enum DemoMode {
 
         app.schedules.load()
         app.analytics.refresh(previewMode: true)
+        // A few attempts from the last hour, so "today" is never empty.
+        let now = Date()
+        for (minutesAgo, id) in [(48, "tiktok"), (31, "instagram"), (12, "youtube"), (4, "instagram")] {
+            storage.recordAttempt(BlockAttemptEvent(
+                timestamp: now.addingTimeInterval(TimeInterval(-minutesAgo * 60)),
+                tokenHash: "preview-\(id)",
+                kind: .application,
+                button: minutesAgo.isMultiple(of: 2) ? .primary : .secondary
+            ))
+        }
+        app.analytics.refresh(previewMode: true)
 
         if args.contains("-HorosDemoShield") {
             app.quickSession.shieldPreviewApp = SampleAppCatalog.app(id: "instagram")

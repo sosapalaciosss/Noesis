@@ -13,6 +13,7 @@ struct SovereigntyView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
+                    ScreenHeader(title: "Sovereignty")
                     statGrid(model)
                     AttemptsChartView(series: model.series, peak: model.peakDay)
                     ScreenTimeReportCard(
@@ -26,8 +27,7 @@ struct SovereigntyView: View {
             }
             .refreshable { await MainActor.run { model.refresh() } }
             .horosScreen()
-            .navigationTitle("Sovereignty")
-            .navigationBarTitleDisplayMode(.large)
+            .horosTabTitle("Sovereignty")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {

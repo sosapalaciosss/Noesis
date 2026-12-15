@@ -12,6 +12,7 @@ struct ThresholdView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
+                    ScreenHeader(title: "Threshold")
                     if appState.authorization.status == .simulatorPreview {
                         previewBanner
                     }
@@ -28,8 +29,7 @@ struct ThresholdView: View {
                 .padding(16)
             }
             .horosScreen()
-            .navigationTitle("Threshold")
-            .navigationBarTitleDisplayMode(.large)
+            .horosTabTitle("Threshold")
             .familyActivityPicker(isPresented: realPickerBinding(model), selection: $model.selection)
             .sheet(isPresented: samplePickerBinding(model)) {
                 SampleAppPicker(selection: $model.previewAppIDs)

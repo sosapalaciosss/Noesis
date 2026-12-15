@@ -100,6 +100,40 @@ struct ChipButtonStyle: ButtonStyle {
     }
 }
 
+// MARK: - Screen header
+
+/// The big title at the top of each tab. Drawn in the content rather than by
+/// the navigation bar: on iOS 26 the system large title does not appear over
+/// HOROS's opaque black bar, and this keeps the look identical on iOS 17–26.
+@MainActor
+struct ScreenHeader: View {
+    let title: LocalizedStringKey
+
+    var body: some View {
+        Text(title)
+            .font(.system(size: 34, weight: .bold, design: .rounded))
+            .foregroundStyle(HorosPalette.textPrimary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 4)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+extension View {
+    /// Keeps the navigation title for accessibility and the tab switcher, but
+    /// hides it from the bar because `ScreenHeader` already shows it.
+    func horosTabTitle(_ title: LocalizedStringKey) -> some View {
+        self
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Color.clear.frame(width: 1, height: 1).accessibilityHidden(true)
+                }
+            }
+    }
+}
+
 // MARK: - Typography helpers
 
 @MainActor

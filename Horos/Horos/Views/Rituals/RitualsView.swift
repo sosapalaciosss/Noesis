@@ -13,6 +13,10 @@ struct RitualsView: View {
                     emptyState(model)
                 } else {
                     List {
+                        ScreenHeader(title: "Rituals")
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 6, trailing: 16))
                         ForEach(model.profiles) { profile in
                             ProfileRowView(
                                 profile: profile,
@@ -44,8 +48,7 @@ struct RitualsView: View {
                 }
             }
             .horosScreen()
-            .navigationTitle("Rituals")
-            .navigationBarTitleDisplayMode(.large)
+            .horosTabTitle("Rituals")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -80,6 +83,8 @@ struct RitualsView: View {
 
     private func emptyState(_ model: SchedulesViewModel) -> some View {
         VStack(spacing: 16) {
+            ScreenHeader(title: "Rituals")
+            Spacer()
             Image(systemName: "clock.badge.checkmark")
                 .font(.system(size: 44, weight: .thin))
                 .foregroundStyle(HorosPalette.gold)
@@ -99,6 +104,8 @@ struct RitualsView: View {
             .buttonStyle(GoldButtonStyle())
             .padding(.horizontal, 32)
             .padding(.top, 8)
+            Spacer()
+            Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding()

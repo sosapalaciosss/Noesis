@@ -22,6 +22,20 @@ The project file is produced by `Scripts/generate_xcodeproj.py` (plain Python,
 no XcodeGen required). Re-run it after adding or removing source files. The
 `project.yml` is kept as an equivalent XcodeGen spec for teams that prefer it.
 
+**Publishing:** see [`APP_STORE.md`](APP_STORE.md) (Spanish) for the full
+App Store checklist, reviewer notes and store listing, and
+[`docs/privacy.html`](docs/privacy.html) for the privacy policy page.
+
+**Preview mode (Simulator):** Screen Time does not exist in the Simulator, so
+onboarding offers a preview mode with sample apps (Instagram, TikTok,
+Calculator…), a simulated block screen that records attempts, and seeded
+analytics. Launch arguments `-HorosDemo`, `-HorosDemoSession`,
+`-HorosDemoShield` and `-HorosTab <tab>` put the app in a fixed state for
+screenshots (Simulator builds only; see `Horos/App/DemoMode.swift`).
+
+**Languages:** English and Spanish, in `SharedCore/Resources/Localizable.xcstrings`.
+`Scripts/check_strings.py` (run by CI) fails if a string is missing a translation.
+
 Before running on a device, set your **Development Team** on all five targets in
 Xcode (Signing & Capabilities). Family Controls requires a paid developer
 account; for App Store distribution request the *Family Controls (Distribution)*
