@@ -1,0 +1,55 @@
+name: HOROS iOS build
+
+on:
+  push:
+    paths:
+      - "Horos/**"
+      - ".github/workflows/horos-ios.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [iphonesimulator, iphoneos]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick the newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Project file is up to date
+        working-directory: Horos
+        run: |
+          python3 Scripts/generate_xcodeproj.py
+          git diff --exit-code -- Horos.xcodeproj
+
+      - name: Build (${{ matrix.sdk }}, no signing)
+        working-directory: Horos
+        run: |
+          set -o pipefail
+          if [ "${{ matrix.sdk }}" = "iphonesimulator" ]; then DEST='generic/platform=iOS Simulator'; else DEST='generic/platform=iOS'; fi
+          xcodebuild -project Horos.xcodeproj -scheme Horos -configuration Release \
+            -sdk ${{ matrix.sdk }} -destination "$DEST" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee build.log | grep -E "error:|warning: .*(Sendable|actor)|BUILD (SUCCEEDED|FAILED)" || true
+          STATUS=${PIPESTATUS[0]}
+          grep -E "^/.*: error: " build.log | sort -u | head -40 | while IFS= read -r line; do
+            file=$(echo "$line" | cut -d: -f1); ln=$(echo "$line" | cut -d: -f2)
+            msg=$(echo "$line" | sed -E 's/^[^:]+:[0-9]+:[0-9]+: error: //')
+            echo "::error file=${file#$GITHUB_WORKSPACE/},line=$ln::$msg"
+          done
+          grep -E "error:" build.log | grep -v -E "^/" | sort -u | head -10 | sed 's/^/::error::/'
+          exit $STATUS
+
+      - name: Check localization keys
+        if: matrix.sdk == 'iphonesimulator'
+        working-directory: Horos
+        run: python3 Scripts/check_strings.py || true
