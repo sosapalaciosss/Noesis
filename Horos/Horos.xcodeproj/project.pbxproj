@@ -25,6 +25,7 @@
 		1FC9C3918FDD23602723C251 /* DarwinNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5B3B7A5FD08B614D440127A /* DarwinNotifier.swift */; };
 		20D71283BC68B0BFE7653E9E /* QuickSessionState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81D282A38036F82730059E0F /* QuickSessionState.swift */; };
 		20F6E9DEAA9CCDCC0C6BCEAA /* HorosShieldConfigurationDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF2D2AC1286F3863205DC0DC /* HorosShieldConfigurationDataSource.swift */; };
+		24E267400710758C786E24BA /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F7B85210FDBD2ADB4AD8966 /* Localization.swift */; };
 		28F1614515B2EE5A96241020 /* SharedStorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA64F8A45371D5799D4A264 /* SharedStorageManager.swift */; };
 		2B0AF510E134FFA82DD3553D /* HorosConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8721EC01189F6A9B0D96AC62 /* HorosConstants.swift */; };
 		2B5BA64EB9A40F89FEAD1AA0 /* HorosPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CCA66A03F41A88FD3BE2BE9 /* HorosPalette.swift */; };
@@ -51,6 +52,7 @@
 		4E8C6EEF58F4F35F41F34373 /* TotalActivityReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DA887938F2AB06823DDA8CF /* TotalActivityReport.swift */; };
 		53E6031AD723B112F3D41199 /* FamilyActivitySelectionCoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 412A11F90F585C5B3412D161 /* FamilyActivitySelectionCoder.swift */; };
 		53F03151F149FE23EB15C095 /* QuickSessionState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81D282A38036F82730059E0F /* QuickSessionState.swift */; };
+		5754E149DFDE31E6FB899D8C /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F7B85210FDBD2ADB4AD8966 /* Localization.swift */; };
 		592D72AFB9199763F3AFEF5B /* ShieldConfigurationExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 99773912800A04FD4E8B6CF0 /* ShieldConfigurationExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5B77390AEBB502E9E558EAC3 /* SharedStorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA64F8A45371D5799D4A264 /* SharedStorageManager.swift */; };
 		60C2584BCF605C16EA5A40B8 /* DeviceActivityMonitorExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AC7781B05AD86EE678DBAA9A /* DeviceActivityMonitorExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -60,6 +62,7 @@
 		636F7DC3EB4CB0B017642C51 /* SchedulesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08D7151540E9AC1AEC5FCE4 /* SchedulesViewModel.swift */; };
 		63BFA55DD031BDD691ECF807 /* HorosConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8721EC01189F6A9B0D96AC62 /* HorosConstants.swift */; };
 		679D264AF37C69A3B7878EC9 /* AuthorizationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BAB32D112A449D7C57580A2 /* AuthorizationViewModel.swift */; };
+		68260144F99521EE0FA1BD1A /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F7B85210FDBD2ADB4AD8966 /* Localization.swift */; };
 		71387966536EB9F3434B7747 /* BlockingProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 692EFB196B3B2F2BB46B9ED2 /* BlockingProfile.swift */; };
 		714FAC994294ED9DA59C7598 /* ThresholdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 353E810A0D043C6A1D0BE908 /* ThresholdView.swift */; };
 		724493F95FAA17B3BD6D4F1A /* DarwinNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5B3B7A5FD08B614D440127A /* DarwinNotifier.swift */; };
@@ -78,16 +81,19 @@
 		8DA6F65A0D12F52A592C7DA5 /* TokenHasher.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB158A6B78736404F5E98324 /* TokenHasher.swift */; };
 		8EB06659A0C7F1D9B7158249 /* QuickSessionState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81D282A38036F82730059E0F /* QuickSessionState.swift */; };
 		910F6455240FB84AB6A1C487 /* HorosPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CCA66A03F41A88FD3BE2BE9 /* HorosPalette.swift */; };
+		96C27BA92DBACC1FDFC0261E /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F7B85210FDBD2ADB4AD8966 /* Localization.swift */; };
 		994F3A469949A373C81C3F16 /* HorosReportExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F24DD2B575467F45D81EBF0 /* HorosReportExtension.swift */; };
 		9BD9536E45F671053F4CA709 /* ActivityReportSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20B24FA360E60C1EA453A8C7 /* ActivityReportSummary.swift */; };
 		9F2DAADD2421B77CE5E2006E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F92253087CD183B122477C74 /* PrivacyInfo.xcprivacy */; };
 		A4BEE050CC26A60F8F5BFB96 /* TokenHasher.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB158A6B78736404F5E98324 /* TokenHasher.swift */; };
+		A82B4974D773D89A223F1B2A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3917034C3CC34395E1CF7911 /* Assets.xcassets */; };
 		A8A747FADEC208347BB50F89 /* SharedStorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA64F8A45371D5799D4A264 /* SharedStorageManager.swift */; };
 		AAB6F7BA61BD1BFBD5970E0C /* AttemptInterceptor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FBADBD205793119790970E7 /* AttemptInterceptor.swift */; };
 		AF0A2A2C459741F19B1EA883 /* TokenHasher.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB158A6B78736404F5E98324 /* TokenHasher.swift */; };
 		B290EBA509E4B4ED9D83E8D0 /* AttemptsBarChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = D33C6BB016DCF4DD29731AA5 /* AttemptsBarChart.swift */; };
 		B33B377667A9F44FEDFEBEA4 /* ShieldPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF439DA9D68A7DB84C98DFE4 /* ShieldPreviewView.swift */; };
 		B4E7753A34986CFFA00988AE /* TokenHasher.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB158A6B78736404F5E98324 /* TokenHasher.swift */; };
+		B4FE040CB02DCE69C7DC37AA /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F7B85210FDBD2ADB4AD8966 /* Localization.swift */; };
 		B6BC9F235ADF5909891B97C4 /* ShieldScreenBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD7802311E16E31E800974C0 /* ShieldScreenBuilder.swift */; };
 		B7B901CC1D2DCE074EA1BF02 /* QuickSessionViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EAE1246495735765DDE0FF1 /* QuickSessionViewModel.swift */; };
 		B9804D6418062399204A403B /* ShieldCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86D720A6B14E33197A7C3CE5 /* ShieldCopy.swift */; };
@@ -188,6 +194,7 @@
 		26566C3386DC40E42A3E7B20 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		342631785002BB93A8D7768C /* SelectionSummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionSummaryView.swift; sourceTree = "<group>"; };
 		353E810A0D043C6A1D0BE908 /* ThresholdView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThresholdView.swift; sourceTree = "<group>"; };
+		3917034C3CC34395E1CF7911 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3BA64F8A45371D5799D4A264 /* SharedStorageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStorageManager.swift; sourceTree = "<group>"; };
 		3CCA66A03F41A88FD3BE2BE9 /* HorosPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HorosPalette.swift; sourceTree = "<group>"; };
 		3E94B97F5FA8B5DA650837E0 /* check_strings.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = check_strings.py; sourceTree = "<group>"; };
@@ -214,6 +221,7 @@
 		8AD61BBAE47B8E081710DD3C /* ShieldEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldEngine.swift; sourceTree = "<group>"; };
 		958B68360D049FC163D3CC2A /* ShieldConfigurationExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShieldConfigurationExtension.entitlements; sourceTree = "<group>"; };
 		99773912800A04FD4E8B6CF0 /* ShieldConfigurationExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShieldConfigurationExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		9F7B85210FDBD2ADB4AD8966 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		A1AE445B928EA50F4CFC00A8 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		A379E686512256B9326FE1E0 /* SovereigntyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SovereigntyView.swift; sourceTree = "<group>"; };
 		A409F99527C6E3FF3BFB9807 /* AnalyticsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsViewModel.swift; sourceTree = "<group>"; };
@@ -370,6 +378,7 @@
 			children = (
 				D5B3B7A5FD08B614D440127A /* DarwinNotifier.swift */,
 				412A11F90F585C5B3412D161 /* FamilyActivitySelectionCoder.swift */,
+				9F7B85210FDBD2ADB4AD8966 /* Localization.swift */,
 				0280A6E9BA502FCB16D75204 /* ReportContext.swift */,
 				EB158A6B78736404F5E98324 /* TokenHasher.swift */,
 			);
@@ -436,6 +445,7 @@
 		890F788B1254ADF8306CEF4A /* ShieldConfigurationExtension */ = {
 			isa = PBXGroup;
 			children = (
+				3917034C3CC34395E1CF7911 /* Assets.xcassets */,
 				FF2D2AC1286F3863205DC0DC /* HorosShieldConfigurationDataSource.swift */,
 				AA488599213BCE158F3E0BA2 /* Info.plist */,
 				958B68360D049FC163D3CC2A /* ShieldConfigurationExtension.entitlements */,
@@ -750,6 +760,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A82B4974D773D89A223F1B2A /* Assets.xcassets in Resources */,
 				499D4DB2AC33D39EB5FC455C /* Localizable.xcstrings in Resources */,
 				09CAED69765AB834592FA7B5 /* PrivacyInfo.xcprivacy in Resources */,
 			);
@@ -778,6 +789,7 @@
 				316CD2969FF86F02CB36374B /* HorosPalette.swift in Sources */,
 				1FC9C3918FDD23602723C251 /* DarwinNotifier.swift in Sources */,
 				06AEC780F79D25DA3BB15AE0 /* FamilyActivitySelectionCoder.swift in Sources */,
+				24E267400710758C786E24BA /* Localization.swift in Sources */,
 				88E5165CF529C590BEDDB203 /* ReportContext.swift in Sources */,
 				A4BEE050CC26A60F8F5BFB96 /* TokenHasher.swift in Sources */,
 			);
@@ -800,6 +812,7 @@
 				F5266785C865784117802BCA /* HorosPalette.swift in Sources */,
 				724493F95FAA17B3BD6D4F1A /* DarwinNotifier.swift in Sources */,
 				C1A7DA58ADD0B394006F4EF6 /* FamilyActivitySelectionCoder.swift in Sources */,
+				B4FE040CB02DCE69C7DC37AA /* Localization.swift in Sources */,
 				FB6E2B1CD68100CF6079E10D /* ReportContext.swift in Sources */,
 				AF0A2A2C459741F19B1EA883 /* TokenHasher.swift in Sources */,
 			);
@@ -823,6 +836,7 @@
 				910F6455240FB84AB6A1C487 /* HorosPalette.swift in Sources */,
 				172AA41851E099247C40CC86 /* DarwinNotifier.swift in Sources */,
 				53E6031AD723B112F3D41199 /* FamilyActivitySelectionCoder.swift in Sources */,
+				96C27BA92DBACC1FDFC0261E /* Localization.swift in Sources */,
 				E9392F89916ECEAA0023E969 /* ReportContext.swift in Sources */,
 				CC88B38B7B49A0D01C97B7DE /* TokenHasher.swift in Sources */,
 			);
@@ -866,6 +880,7 @@
 				091CE3FEE60FF4A5AEFFBD65 /* HorosPalette.swift in Sources */,
 				3E9201BE447613B6114D8892 /* DarwinNotifier.swift in Sources */,
 				C24BBB3025F42A1B455B72B6 /* FamilyActivitySelectionCoder.swift in Sources */,
+				5754E149DFDE31E6FB899D8C /* Localization.swift in Sources */,
 				8935CB69D8287B5228B36A5B /* ReportContext.swift in Sources */,
 				B4E7753A34986CFFA00988AE /* TokenHasher.swift in Sources */,
 			);
@@ -889,6 +904,7 @@
 				2B5BA64EB9A40F89FEAD1AA0 /* HorosPalette.swift in Sources */,
 				EEAE5F139790246CDEB94429 /* DarwinNotifier.swift in Sources */,
 				01820FCC7DCFE587A8866805 /* FamilyActivitySelectionCoder.swift in Sources */,
+				68260144F99521EE0FA1BD1A /* Localization.swift in Sources */,
 				D745D5B64A762B659D1D8A2B /* ReportContext.swift in Sources */,
 				8DA6F65A0D12F52A592C7DA5 /* TokenHasher.swift in Sources */,
 			);

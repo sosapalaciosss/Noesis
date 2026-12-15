@@ -53,14 +53,14 @@ struct TotalActivityView: View {
                 let fewer = change < 0
                 Image(systemName: fewer ? "arrow.down.right" : "arrow.up.right")
                     .font(.caption2.weight(.bold))
-                Text("\(abs(Int((change * 100).rounded())))%")
+                Text(verbatim: "\(abs(Int((change * 100).rounded())))%")
                     .font(.caption.weight(.semibold))
                     .monospacedDigit()
-                Text(title)
+                Text(verbatim: loc(title))
                     .font(.caption)
                     .foregroundStyle(HorosPalette.textSecondary)
             } else {
-                Text("No baseline \(title)")
+                Text("No data to compare yet")
                     .font(.caption)
                     .foregroundStyle(HorosPalette.textTertiary)
             }

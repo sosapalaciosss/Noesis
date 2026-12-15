@@ -18,7 +18,7 @@ struct AttemptsBarChart: View {
             .cornerRadius(6)
             .annotation(position: .top, alignment: .center) {
                 if day.count > 0 {
-                    Text("\(day.count)")
+                    Text(verbatim: "\(day.count)")
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(day.isToday ? HorosPalette.gold : HorosPalette.textSecondary)
                         .monospacedDigit()

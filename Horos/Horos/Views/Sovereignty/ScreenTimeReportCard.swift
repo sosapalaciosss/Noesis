@@ -47,10 +47,10 @@ struct PreviewScreenTimeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("1h 36m")
+                Text(verbatim: "1h 36m")
                     .font(.system(size: 32, weight: .bold, design: .rounded))
                     .foregroundStyle(HorosPalette.textPrimary)
-                Text("today · 19% less than yesterday")
+                Text(verbatim: loc("today · 19% less than yesterday"))
                     .font(.caption)
                     .foregroundStyle(HorosPalette.success)
             }

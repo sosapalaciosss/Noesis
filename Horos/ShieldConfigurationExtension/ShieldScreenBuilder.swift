@@ -18,9 +18,12 @@ enum ShieldScreenBuilder {
         let secondary = UIColor(hex: HorosPalette.Hex.textSecondary)
         let black = UIColor(hex: HorosPalette.Hex.background)
 
+        // The jester (Phase 2 art) watches over the block screen; the SF Symbol
+        // is a fallback should the image ever be missing from the bundle.
         let symbolConfiguration = UIImage.SymbolConfiguration(pointSize: 72, weight: .thin)
-        let icon = UIImage(systemName: "shield.lefthalf.filled", withConfiguration: symbolConfiguration)?
-            .withTintColor(gold, renderingMode: .alwaysOriginal)
+        let icon = UIImage(named: "JesterShield")
+            ?? UIImage(systemName: "shield.lefthalf.filled", withConfiguration: symbolConfiguration)?
+                .withTintColor(gold, renderingMode: .alwaysOriginal)
 
         let title = ShieldConfiguration.Label(text: ShieldCopy.title, color: gold)
         let subtitle = ShieldConfiguration.Label(

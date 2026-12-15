@@ -100,15 +100,6 @@ struct ChipButtonStyle: ButtonStyle {
     }
 }
 
-// MARK: - Localization
-
-/// Looks a fixed English phrase up in the string catalog. Components below
-/// take plain `String`s (so already-localized, dynamic text can be passed
-/// too); literals are translated here, anything else passes through as-is.
-func loc(_ text: String) -> String {
-    NSLocalizedString(text, comment: "")
-}
-
 // MARK: - Typography helpers
 
 @MainActor
