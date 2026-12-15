@@ -7,6 +7,8 @@ struct ProfileEditorView: View {
     @Environment(\.dismiss) private var dismiss
 
     private let isNew: Bool
+    /// Simulator preview: offer sample apps instead of Apple's (empty) picker.
+    private let usesSampleApps: Bool
     private let onSave: (BlockingProfile) -> Void
     private let onDelete: (() -> Void)?
 
@@ -18,9 +20,15 @@ struct ProfileEditorView: View {
     @State private var isPickerPresented = false
     @State private var showDeleteConfirmation = false
 
-    init(profile: BlockingProfile?, onSave: @escaping (BlockingProfile) -> Void, onDelete: (() -> Void)? = nil) {
+    init(
+        profile: BlockingProfile?,
+        usesSampleApps: Bool = false,
+        onSave: @escaping (BlockingProfile) -> Void,
+        onDelete: (() -> Void)? = nil
+    ) {
         let initial = profile ?? BlockingProfile(name: "")
         self.isNew = profile == nil
+        self.usesSampleApps = usesSampleApps
         self.onSave = onSave
         self.onDelete = onDelete
         _draft = State(initialValue: initial)
@@ -52,7 +60,7 @@ struct ProfileEditorView: View {
                 .padding(16)
             }
             .horosScreen()
-            .navigationTitle(isNew ? "New ritual" : "Edit ritual")
+            .navigationTitle(isNew ? LocalizedStringKey("New ritual") : LocalizedStringKey("Edit ritual"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -69,7 +77,13 @@ struct ProfileEditorView: View {
                     .disabled(!canSave)
                 }
             }
-            .familyActivityPicker(isPresented: $isPickerPresented, selection: $draft.activitySelection)
+            .familyActivityPicker(
+                isPresented: Binding(get: { isPickerPresented && !usesSampleApps }, set: { isPickerPresented = $0 }),
+                selection: $draft.activitySelection
+            )
+            .sheet(isPresented: Binding(get: { isPickerPresented && usesSampleApps }, set: { isPickerPresented = $0 })) {
+                SampleAppPicker(selection: $draft.previewAppIDs)
+            }
             .confirmationDialog("Delete this ritual?", isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
                 Button("Delete", role: .destructive) {
                     onDelete?()
@@ -94,15 +108,19 @@ struct ProfileEditorView: View {
 
     private var validationMessage: String? {
         let profile = composedProfile
-        if !profile.hasSelection { return "Choose at least one app, category or website." }
-        if profile.daysOfWeek.isEmpty { return "Pick at least one day." }
-        if profile.durationMinutes < HorosConstants.minimumScheduleMinutes {
-            return "The window must last at least \(HorosConstants.minimumScheduleMinutes) minutes."
-        }
-        if allowanceEnabled, allowanceMinutes >= profile.durationMinutes {
-            return "The allowance must be shorter than the window."
-        }
+        if !profile.hasSelection { return String(localized: "Choose at least one app, category or website.") }
+        if profile.daysOfWeek.isEmpty { return String(localized: "Pick at least one day.") }
+        if profile.durationMinutes < HorosConstants.minimumScheduleMinutes { return windowMessage }
+        if allowanceEnabled, allowanceMinutes >= profile.durationMinutes { return allowanceMessage }
         return nil
+    }
+
+    private var windowMessage: String {
+        String(localized: "The window must last at least \(HorosConstants.minimumScheduleMinutes) minutes.")
+    }
+
+    private var allowanceMessage: String {
+        String(localized: "The allowance must be shorter than the window.")
     }
 
     private var canSave: Bool { validationMessage == nil }
@@ -124,11 +142,11 @@ struct ProfileEditorView: View {
     private var selectionCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: "What lies beyond")
-            SelectionSummaryView(selection: draft.activitySelection, emptyMessage: "Choose what to block")
+            SelectionSummaryView(selection: draft.activitySelection, previewAppIDs: draft.previewAppIDs, emptyMessage: "Choose what to block")
             Button {
                 isPickerPresented = true
             } label: {
-                Label(draft.hasSelection ? "Change selection" : "Choose apps", systemImage: "square.grid.2x2")
+                Label(draft.hasSelection ? LocalizedStringKey("Change selection") : LocalizedStringKey("Choose apps"), systemImage: "square.grid.2x2")
             }
             .buttonStyle(GhostButtonStyle())
         }
@@ -146,8 +164,8 @@ struct ProfileEditorView: View {
                 Spacer()
                 timePicker("Until", $endDate)
             }
-            if let validationMessage, validationMessage.contains("window") {
-                Text(validationMessage)
+            if validationMessage == windowMessage {
+                Text(verbatim: windowMessage)
                     .font(.caption)
                     .foregroundStyle(HorosPalette.danger)
             }
@@ -158,12 +176,12 @@ struct ProfileEditorView: View {
     private var windowSubtitle: String {
         let profile = composedProfile
         let duration = DurationFormatter.spoken(minutes: profile.durationMinutes)
-        return profile.spansMidnight ? "\(duration), overnight" : duration
+        return profile.spansMidnight ? String(localized: "\(duration), overnight") : duration
     }
 
     private func timePicker(_ title: String, _ binding: Binding<Date>) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title.uppercased())
+            Text(verbatim: loc(title).uppercased())
                 .font(.caption2.weight(.semibold))
                 .tracking(1)
                 .foregroundStyle(HorosPalette.textTertiary)
@@ -202,14 +220,14 @@ struct ProfileEditorView: View {
 
             if allowanceEnabled {
                 Stepper(value: $allowanceMinutes, in: 5...(24 * 60), step: 5) {
-                    Text("\(DurationFormatter.spoken(minutes: allowanceMinutes)) per window")
+                    Text(verbatim: String(localized: "\(DurationFormatter.spoken(minutes: allowanceMinutes)) per window"))
                         .font(.subheadline)
                         .foregroundStyle(HorosPalette.textPrimary)
                         .monospacedDigit()
                 }
                 .tint(HorosPalette.gold)
-                if let validationMessage, validationMessage.contains("allowance") {
-                    Text(validationMessage)
+                if validationMessage == allowanceMessage {
+                    Text(verbatim: allowanceMessage)
                         .font(.caption)
                         .foregroundStyle(HorosPalette.danger)
                 }

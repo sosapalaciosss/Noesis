@@ -32,13 +32,13 @@ mode** there to exercise the UI with sample analytics.
 
 | Target | Bundle ID | Role |
 |---|---|---|
-| `Horos` | `com.horos.app` | Main app: onboarding, quick sessions, rituals, analytics |
-| `DeviceActivityMonitorExtension` | `com.horos.app.monitor` | `DeviceActivityMonitor` — raises/lowers shields at schedule boundaries and usage thresholds |
-| `ShieldConfigurationExtension` | `com.horos.app.shieldconfiguration` | `ShieldConfigurationDataSource` — OLED block screen with the live attempt counter |
-| `ShieldActionExtension` | `com.horos.app.shieldaction` | `ShieldActionDelegate` — counts and logs every attempt, closes the shield |
-| `DeviceActivityReportExtension` | `com.horos.app.report` | `DeviceActivityReportExtension` — total/per-app Screen Time and day-over-day trends in Swift Charts |
+| `Horos` | `com.sosapalacios.horos` | Main app: onboarding, quick sessions, rituals, analytics |
+| `DeviceActivityMonitorExtension` | `com.sosapalacios.horos.monitor` | `DeviceActivityMonitor` — raises/lowers shields at schedule boundaries and usage thresholds |
+| `ShieldConfigurationExtension` | `com.sosapalacios.horos.shieldconfiguration` | `ShieldConfigurationDataSource` — OLED block screen with the live attempt counter |
+| `ShieldActionExtension` | `com.sosapalacios.horos.shieldaction` | `ShieldActionDelegate` — counts and logs every attempt, closes the shield |
+| `DeviceActivityReportExtension` | `com.sosapalacios.horos.report` | `DeviceActivityReportExtension` — total/per-app Screen Time and day-over-day trends in Swift Charts |
 
-All five share the App Group `group.com.horos.shared` and the
+All five share the App Group `group.com.sosapalacios.horos` and the
 `com.apple.developer.family-controls` entitlement.
 
 ## Layout

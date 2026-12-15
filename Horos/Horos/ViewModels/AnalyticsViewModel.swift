@@ -12,7 +12,7 @@ final class AnalyticsViewModel {
     private(set) var series: [DailyAttemptCount] = []
     private(set) var recentEvents: [BlockAttemptEvent] = []
     private(set) var reportFilter: DeviceActivityFilter
-    private(set) var reportSelectionSummary: String = "All apps"
+    private(set) var reportSelectionSummary: String = String(localized: "All apps")
     private(set) var lastRefresh = Date()
 
     private let storage: SharedStorageManager
@@ -56,7 +56,7 @@ final class AnalyticsViewModel {
         )
         reportFilter = Self.makeFilter(selection: union)
         reportSelectionSummary = FamilyActivitySelectionCoder.isEmpty(union)
-            ? "All apps"
+            ? String(localized: "All apps")
             : FamilyActivitySelectionCoder.summary(union)
     }
 
@@ -84,7 +84,7 @@ final class AnalyticsViewModel {
         let calendar = Calendar.current
         let now = Date()
         let pattern = [9, 7, 8, 5, 4, 3, 2]
-        let targets = ["preview-social", "preview-video", "preview-games"]
+        let targets = ["preview-instagram", "preview-tiktok", "preview-youtube"]
 
         for (offset, count) in pattern.enumerated() {
             let daysAgo = pattern.count - 1 - offset

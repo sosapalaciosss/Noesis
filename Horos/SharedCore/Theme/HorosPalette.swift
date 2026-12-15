@@ -16,6 +16,9 @@ enum HorosPalette {
         static let textTertiary: UInt32 = 0x5C5C66
         static let danger: UInt32 = 0xE5484D
         static let success: UInt32 = 0x3DD68C
+        /// Night violet and crimson from the jester's stage (Phase 2 art).
+        static let jesterViolet: UInt32 = 0x2A1640
+        static let jesterCrimson: UInt32 = 0x7A1529
     }
 
     static let background = Color(hex: Hex.background)
@@ -29,6 +32,8 @@ enum HorosPalette {
     static let textTertiary = Color(hex: Hex.textTertiary)
     static let danger = Color(hex: Hex.danger)
     static let success = Color(hex: Hex.success)
+    static let jesterViolet = Color(hex: Hex.jesterViolet)
+    static let jesterCrimson = Color(hex: Hex.jesterCrimson)
 
     static let cardCornerRadius: CGFloat = 18
     static let borderWidth: CGFloat = 1
@@ -85,9 +90,9 @@ enum DurationFormatter {
         let hours = minutes / 60
         let rest = minutes % 60
         switch (hours, rest) {
-        case (0, _): return "\(rest) min"
-        case (_, 0): return "\(hours) hr"
-        default: return "\(hours) hr \(rest) min"
+        case (0, _): return String(localized: "\(rest) min")
+        case (_, 0): return String(localized: "\(hours) hr")
+        default: return String(localized: "\(hours) hr \(rest) min")
         }
     }
 }

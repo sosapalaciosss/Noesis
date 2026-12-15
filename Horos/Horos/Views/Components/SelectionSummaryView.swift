@@ -3,12 +3,26 @@ import SwiftUI
 
 /// Shows what is currently selected for blocking: counts plus a strip of app
 /// and category icons rendered through the privacy-preserving `Label(token)`.
+/// In Simulator preview mode it shows the chosen sample apps instead.
 @MainActor
 struct SelectionSummaryView: View {
     let selection: FamilyActivitySelection
+    var previewAppIDs: [String] = []
     var emptyMessage = "Nothing selected yet"
 
-    private var isEmpty: Bool { FamilyActivitySelectionCoder.isEmpty(selection) }
+    private var sampleApps: [SampleApp] { SampleAppCatalog.apps(ids: previewAppIDs) }
+    private var isEmpty: Bool { FamilyActivitySelectionCoder.isEmpty(selection) && sampleApps.isEmpty }
+
+    private var summary: String {
+        var parts: [String] = []
+        if !FamilyActivitySelectionCoder.isEmpty(selection) {
+            parts.append(FamilyActivitySelectionCoder.summary(selection))
+        }
+        if !sampleApps.isEmpty {
+            parts.append(SampleAppCatalog.summary(previewAppIDs))
+        }
+        return parts.joined(separator: " · ")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -16,17 +30,20 @@ struct SelectionSummaryView: View {
                 HStack(spacing: 10) {
                     Image(systemName: "app.dashed")
                         .foregroundStyle(HorosPalette.textTertiary)
-                    Text(emptyMessage)
+                    Text(verbatim: loc(emptyMessage))
                         .font(.subheadline)
                         .foregroundStyle(HorosPalette.textSecondary)
                 }
             } else {
-                Text(FamilyActivitySelectionCoder.summary(selection))
+                Text(verbatim: summary)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(HorosPalette.textPrimary)
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
+                        ForEach(sampleApps) { app in
+                            SampleAppIcon(app: app)
+                        }
                         ForEach(Array(selection.applicationTokens.prefix(12)), id: \.self) { token in
                             Label(token)
                                 .labelStyle(.iconOnly)

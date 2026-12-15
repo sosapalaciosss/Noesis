@@ -30,7 +30,15 @@ struct ThresholdView: View {
             .horosScreen()
             .navigationTitle("Threshold")
             .navigationBarTitleDisplayMode(.large)
-            .familyActivityPicker(isPresented: $model.isPickerPresented, selection: $model.selection)
+            .familyActivityPicker(isPresented: realPickerBinding(model), selection: $model.selection)
+            .sheet(isPresented: samplePickerBinding(model)) {
+                SampleAppPicker(selection: $model.previewAppIDs)
+            }
+            .fullScreenCover(item: $model.shieldPreviewApp) { app in
+                ShieldPreviewView(app: app, storage: appState.storage) {
+                    appState.analytics.refresh()
+                }
+            }
             .onReceive(ticker) { _ in model.tick() }
             .onAppear { model.refresh() }
             .alert(model.alert?.title ?? "HOROS", isPresented: $model.isAlertPresented) {
@@ -41,13 +49,30 @@ struct ThresholdView: View {
         }
     }
 
+    // MARK: - Picker routing
+
+    /// Apple's picker on a device; the sample picker in the Simulator.
+    private func realPickerBinding(_ model: QuickSessionViewModel) -> Binding<Bool> {
+        Binding(
+            get: { model.isPickerPresented && !model.usesSampleApps },
+            set: { model.isPickerPresented = $0 }
+        )
+    }
+
+    private func samplePickerBinding(_ model: QuickSessionViewModel) -> Binding<Bool> {
+        Binding(
+            get: { model.isPickerPresented && model.usesSampleApps },
+            set: { model.isPickerPresented = $0 }
+        )
+    }
+
     // MARK: - Sections
 
     private var previewBanner: some View {
         HStack(spacing: 10) {
             Image(systemName: "eye")
                 .foregroundStyle(HorosPalette.gold)
-            Text("Simulator preview — shields are simulated, counters use sample data.")
+            Text("Preview mode: sample apps and a simulated shield. Real blocking only works on an iPhone.")
                 .font(.caption)
                 .foregroundStyle(HorosPalette.textSecondary)
             Spacer(minLength: 0)
@@ -61,12 +86,12 @@ struct ThresholdView: View {
     private func selectionCard(_ model: QuickSessionViewModel) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             SectionHeader(title: "What lies beyond", subtitle: "Apps, categories and websites to shield")
-            SelectionSummaryView(selection: model.selection, emptyMessage: "Choose what to block")
+            SelectionSummaryView(selection: model.selection, previewAppIDs: model.previewAppIDs, emptyMessage: "Choose what to block")
             HStack(spacing: 10) {
                 Button {
                     model.isPickerPresented = true
                 } label: {
-                    Label(model.hasSelection ? "Change selection" : "Choose apps", systemImage: "square.grid.2x2")
+                    Label(model.hasSelection ? LocalizedStringKey("Change selection") : LocalizedStringKey("Choose apps"), systemImage: "square.grid.2x2")
                 }
                 .buttonStyle(GhostButtonStyle())
                 if model.hasSelection {
@@ -94,7 +119,7 @@ struct ThresholdView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(QuickDuration.allCases) { option in
-                        Button(option.title) { model.duration = option }
+                        Button { model.duration = option } label: { Text(verbatim: option.title) }
                             .buttonStyle(ChipButtonStyle(isSelected: model.duration == option))
                             .accessibilityLabel(option.accessibilityLabel)
                     }
@@ -109,9 +134,9 @@ struct ThresholdView: View {
 
     private func durationSubtitle(_ model: QuickSessionViewModel) -> String {
         if let minutes = model.plannedMinutes {
-            return "Shield for \(DurationFormatter.spoken(minutes: minutes))"
+            return String(localized: "Shield for \(DurationFormatter.spoken(minutes: minutes))")
         }
-        return "Shield until you end the session"
+        return String(localized: "Shield until you end the session")
     }
 
     private func strictCard(_ viewModel: QuickSessionViewModel) -> some View {
@@ -127,8 +152,8 @@ struct ThresholdView: View {
                             .foregroundStyle(HorosPalette.textPrimary)
                     }
                     Text(model.strictModeAvailable
-                         ? "The Stop button stays locked until the timer runs out."
-                         : "Strict mode needs a timer — pick a duration first.")
+                         ? LocalizedStringKey("The Stop button stays locked until the timer runs out.")
+                         : LocalizedStringKey("Strict mode needs a timer — pick a duration first."))
                         .font(.caption)
                         .foregroundStyle(HorosPalette.textSecondary)
                 }
@@ -156,9 +181,9 @@ struct ThresholdView: View {
             HStack(spacing: 10) {
                 Image(systemName: "clock.badge.checkmark")
                     .foregroundStyle(HorosPalette.gold)
-                Text(active.count == 1
-                     ? "\(active[0].name) is active right now."
-                     : "\(active.count) rituals are active right now.")
+                Text(verbatim: active.count == 1
+                     ? String(localized: "\(active[0].name) is active right now.")
+                     : String(localized: "\(active.count) rituals are active right now."))
                     .font(.caption)
                     .foregroundStyle(HorosPalette.textSecondary)
                 Spacer(minLength: 0)
@@ -180,7 +205,7 @@ struct ActiveSessionCard: View {
     var body: some View {
         VStack(spacing: 18) {
             HStack {
-                HorosBadge(text: model.state.isStrict ? "Strict session" : "Session active")
+                HorosBadge(text: model.state.isStrict ? String(localized: "Strict session") : String(localized: "Session active"))
                 Spacer()
                 if model.state.isStrict {
                     Image(systemName: model.canStop ? "lock.open" : "lock.fill")
@@ -197,11 +222,11 @@ struct ActiveSessionCard: View {
                     .rotationEffect(.degrees(-90))
                     .animation(.linear(duration: 1), value: progress)
                 VStack(spacing: 6) {
-                    Text(model.countdownText)
+                    Text(verbatim: model.countdownText)
                         .font(.system(size: 42, weight: .bold, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(HorosPalette.textPrimary)
-                    Text(model.countdownCaption)
+                    Text(verbatim: model.countdownCaption)
                         .font(.caption)
                         .foregroundStyle(HorosPalette.textSecondary)
                 }
@@ -209,11 +234,15 @@ struct ActiveSessionCard: View {
             .frame(width: 220, height: 220)
             .padding(.vertical, 8)
 
-            SelectionSummaryView(selection: model.state.selectedApps)
+            SelectionSummaryView(selection: model.state.selectedApps, previewAppIDs: model.state.previewAppIDs)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
+            if model.usesSampleApps, !model.state.previewAppIDs.isEmpty {
+                PreviewTryAppsStrip(model: model)
+            }
+
             if let note = model.monitoringNote {
-                Text(note)
+                Text(verbatim: note)
                     .font(.caption2)
                     .foregroundStyle(HorosPalette.textTertiary)
                     .multilineTextAlignment(.leading)
@@ -222,7 +251,7 @@ struct ActiveSessionCard: View {
             Button {
                 model.stop()
             } label: {
-                Label(model.canStop ? "End session" : "Locked until the timer ends", systemImage: model.canStop ? "stop.fill" : "lock.fill")
+                Label(model.canStop ? LocalizedStringKey("End session") : LocalizedStringKey("Locked until the timer ends"), systemImage: model.canStop ? "stop.fill" : "lock.fill")
             }
             .buttonStyle(GhostButtonStyle(tint: model.canStop ? HorosPalette.danger : HorosPalette.textTertiary))
             .disabled(!model.canStop)
@@ -247,7 +276,7 @@ struct CustomDurationStepper: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(DurationFormatter.spoken(minutes: model.customMinutes))
+                Text(verbatim: DurationFormatter.spoken(minutes: model.customMinutes))
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(HorosPalette.textPrimary)
                     .monospacedDigit()
@@ -267,7 +296,47 @@ struct CustomDurationStepper: View {
     }
 
     private func stepButton(_ title: String, _ delta: Int) -> some View {
-        Button(title) { model.updateCustomMinutes(model.customMinutes + delta) }
+        Button { model.updateCustomMinutes(model.customMinutes + delta) } label: { Text(verbatim: title) }
             .buttonStyle(ChipButtonStyle(isSelected: false))
+    }
+}
+
+// MARK: - Preview: try to open a blocked app
+
+/// Simulator preview only: tapping a sample app opens the simulated shield,
+/// exactly as opening a blocked app on an iPhone would.
+@MainActor
+struct PreviewTryAppsStrip: View {
+    let model: QuickSessionViewModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Try to open a blocked app")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(HorosPalette.textSecondary)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 14) {
+                    ForEach(SampleAppCatalog.apps(ids: model.state.previewAppIDs)) { app in
+                        Button {
+                            model.shieldPreviewApp = app
+                        } label: {
+                            VStack(spacing: 6) {
+                                SampleAppIcon(app: app, size: 52)
+                                Text(verbatim: app.name)
+                                    .font(.caption2)
+                                    .foregroundStyle(HorosPalette.textSecondary)
+                                    .lineLimit(1)
+                            }
+                            .frame(width: 64)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(HorosPalette.cardElevated, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }

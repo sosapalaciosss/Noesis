@@ -36,7 +36,7 @@ struct WeekdayPicker: View {
     }
 
     private func presetButton(_ title: String, _ preset: Set<Weekday>) -> some View {
-        Button(title) { selection = preset }
+        Button(loc(title)) { selection = preset }
             .buttonStyle(ChipButtonStyle(isSelected: selection == preset))
     }
 }

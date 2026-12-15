@@ -6,6 +6,7 @@ import SwiftUI
 struct OnboardingView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.openURL) private var openURL
+    @State private var showAbout = false
 
     var body: some View {
         @Bindable var authorization = appState.authorization
@@ -22,6 +23,7 @@ struct OnboardingView: View {
             .frame(maxWidth: .infinity)
         }
         .background(HorosPalette.background.ignoresSafeArea())
+        .sheet(isPresented: $showAbout) { AboutView() }
         .alert(authorization.alert?.title ?? "HOROS", isPresented: $authorization.isAlertPresented) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -33,23 +35,27 @@ struct OnboardingView: View {
         VStack(spacing: 14) {
             ZStack {
                 Circle()
-                    .stroke(HorosPalette.gold.opacity(0.25), lineWidth: 1)
-                    .frame(width: 132, height: 132)
+                    .fill(
+                        RadialGradient(
+                            colors: [HorosPalette.jesterViolet.opacity(0.55), .clear],
+                            center: .center, startRadius: 4, endRadius: 120
+                        )
+                    )
+                    .frame(width: 240, height: 240)
                 Circle()
-                    .stroke(HorosPalette.border, lineWidth: 1)
-                    .frame(width: 104, height: 104)
-                Image(systemName: "shield.lefthalf.filled")
-                    .font(.system(size: 48, weight: .thin))
-                    .foregroundStyle(HorosPalette.gold)
+                    .stroke(HorosPalette.gold.opacity(0.25), lineWidth: 1)
+                    .frame(width: 196, height: 196)
+                MascotImage(name: "JesterHero")
+                    .frame(width: 200, height: 220)
             }
-            .padding(.bottom, 6)
+            .padding(.bottom, 2)
 
             Text("HOROS")
                 .font(.system(size: 34, weight: .bold, design: .rounded))
                 .tracking(6)
                 .foregroundStyle(HorosPalette.textPrimary)
 
-            Text("The boundary between you and the feed.")
+            Text("The jester always wants one more video. HOROS is the boundary that keeps him out.")
                 .font(.title3)
                 .foregroundStyle(HorosPalette.textSecondary)
                 .multilineTextAlignment(.center)
@@ -61,7 +67,7 @@ struct OnboardingView: View {
             principle(
                 icon: "lock.shield",
                 title: "On-device, private by design",
-                detail: "HOROS uses Apple's Screen Time API. It never sees which apps you choose — only opaque tokens."
+                detail: "HOROS uses Apple's Screen Time API. It never sees which apps you choose, only anonymous tokens. Nothing leaves your iPhone."
             )
             principle(
                 icon: "timer",
@@ -76,7 +82,7 @@ struct OnboardingView: View {
         }
     }
 
-    private func principle(icon: String, title: String, detail: String) -> some View {
+    private func principle(icon: String, title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
                 .font(.title3)
@@ -127,22 +133,34 @@ struct OnboardingView: View {
                             ProgressView()
                                 .tint(HorosPalette.background)
                         }
-                        Text(authorization.isRequesting ? "Waiting for Screen Time…" : "Grant Screen Time Access")
+                        Text(authorization.isRequesting ? LocalizedStringKey("Waiting for Screen Time…") : LocalizedStringKey("Continue"))
                     }
                 }
                 .buttonStyle(GoldButtonStyle())
                 .disabled(authorization.isRequesting)
             }
 
+            if authorization.status != .denied {
+                Text("Next, iOS will ask you to allow Screen Time access. HOROS needs it to block the apps you choose. You can turn it off any time in Settings.")
+                    .font(.caption)
+                    .foregroundStyle(HorosPalette.textTertiary)
+                    .multilineTextAlignment(.center)
+            }
+
+            Button("Privacy & about") { showAbout = true }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(HorosPalette.gold)
+                .padding(.top, 4)
+
             if AuthorizationViewModel.isSimulator {
                 Button {
                     authorization.enablePreviewMode()
                 } label: {
-                    Label("Continue in Simulator preview mode", systemImage: "eye")
+                    Label("Try preview mode (Simulator)", systemImage: "eye")
                 }
                 .buttonStyle(GhostButtonStyle(tint: HorosPalette.textSecondary))
 
-                Text("Family Controls cannot be granted in the Simulator. Preview mode unlocks the full UI with sample analytics; shields only work on a physical device.")
+                Text("Screen Time does not exist in the Simulator. Preview mode lets you try everything with sample apps and a simulated shield; real blocking needs an iPhone.")
                     .font(.caption2)
                     .foregroundStyle(HorosPalette.textTertiary)
                     .multilineTextAlignment(.center)

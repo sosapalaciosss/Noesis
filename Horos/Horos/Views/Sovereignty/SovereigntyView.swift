@@ -6,6 +6,7 @@ import SwiftUI
 struct SovereigntyView: View {
     @Environment(AppState.self) private var appState
     @State private var showResetConfirmation = false
+    @State private var showAbout = false
 
     var body: some View {
         let model = appState.analytics
@@ -30,6 +31,11 @@ struct SovereigntyView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
+                        Button {
+                            showAbout = true
+                        } label: {
+                            Label("Privacy & about", systemImage: "info.circle")
+                        }
                         Button(role: .destructive) {
                             showResetConfirmation = true
                         } label: {
@@ -48,6 +54,7 @@ struct SovereigntyView: View {
                     .accessibilityLabel("More")
                 }
             }
+            .sheet(isPresented: $showAbout) { AboutView() }
             .confirmationDialog("Reset attempt history?", isPresented: $showResetConfirmation, titleVisibility: .visible) {
                 Button("Reset", role: .destructive) { model.resetHistory() }
                 Button("Cancel", role: .cancel) {}
@@ -69,8 +76,8 @@ struct SovereigntyView: View {
             HStack(spacing: 12) {
                 StatTile(
                     title: "Streak",
-                    value: "\(model.streak)d",
-                    caption: model.streak == 0 ? "Raise a shield to begin" : "consecutive protected days",
+                    value: String(localized: "\(model.streak)d"),
+                    caption: model.streak == 0 ? String(localized: "Raise a shield to begin") : String(localized: "consecutive protected days"),
                     systemImage: "flame.fill"
                 )
                 StatTile(
@@ -84,11 +91,11 @@ struct SovereigntyView: View {
     }
 
     private func changeCaption(_ change: Double?) -> String {
-        guard let change else { return "No attempts yesterday to compare with" }
+        guard let change else { return String(localized: "No attempts yesterday to compare with") }
         let percent = abs(Int((change * 100).rounded()))
-        if change < 0 { return "\(percent)% fewer than yesterday" }
-        if change > 0 { return "\(percent)% more than yesterday" }
-        return "Same as yesterday"
+        if change < 0 { return String(localized: "\(percent)% fewer than yesterday") }
+        if change > 0 { return String(localized: "\(percent)% more than yesterday") }
+        return String(localized: "Same as yesterday")
     }
 }
 
@@ -103,7 +110,8 @@ struct AttemptsChartView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(
                 title: "Last 7 days",
-                subtitle: peak.map { "Peak \($0.count) on \($0.date.formatted(.dateTime.weekday(.wide)))" } ?? "Blocked attempts per day"
+                subtitle: peak.map { String(localized: "Peak \($0.count) on \($0.date.formatted(.dateTime.weekday(.wide)))") }
+                    ?? String(localized: "Blocked attempts per day")
             )
             AttemptsBarChart(series: series)
                 .frame(height: 170)
@@ -120,7 +128,10 @@ struct RecentAttemptsList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: "Today's attempts", subtitle: events.isEmpty ? "Nothing intercepted yet" : "Most recent first")
+            SectionHeader(
+                title: "Today's attempts",
+                subtitle: events.isEmpty ? String(localized: "Nothing intercepted yet") : String(localized: "Most recent first")
+            )
             if events.isEmpty {
                 HStack(spacing: 10) {
                     Image(systemName: "checkmark.seal")
@@ -136,10 +147,11 @@ struct RecentAttemptsList: View {
                             .foregroundStyle(HorosPalette.gold)
                             .frame(width: 22)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(event.kind.label) · \(event.button == .primary ? "held the line" : "returned")")
+                            Text(verbatim: "\(event.kind.label) · \(event.button == .primary ? String(localized: "held the line") : String(localized: "returned"))")
                                 .font(.subheadline)
                                 .foregroundStyle(HorosPalette.textPrimary)
-                            Text("Target \(String(event.tokenHash.prefix(8)))")
+                            Text(verbatim: SampleAppCatalog.name(forAttemptHash: event.tokenHash)
+                                 ?? String(localized: "Target \(String(event.tokenHash.prefix(8)))"))
                                 .font(.caption2)
                                 .foregroundStyle(HorosPalette.textTertiary)
                                 .monospaced()

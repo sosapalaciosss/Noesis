@@ -15,6 +15,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROJECT_NAME = "Horos"
 DEPLOYMENT_TARGET = "17.0"
 SWIFT_VERSION = "5.0"
+# Change this one line if Apple reports the identifier as taken.
+BUNDLE_PREFIX = "com.sosapalacios.horos"
 
 APP_TARGET = "Horos"
 EXTENSIONS = [
@@ -61,7 +63,23 @@ FILE_TYPES = {
     ".sh": "text.script.sh",
     ".py": "text.script.python",
     ".yml": "text.yaml",
+    ".xcprivacy": "text.xml",
+    ".xcstrings": "text.json.xcstrings",
+    ".png": "image.png",
+    ".html": "text.html",
 }
+RESOURCE_EXTS = (".xcassets", ".xcprivacy", ".xcstrings", ".png")
+
+def resource_files(rel_dir):
+    """Files bundled as resources (not compiled) found under a folder."""
+    out = []
+    base = ROOT / rel_dir
+    for path in sorted(base.rglob("*")):
+        if any(part.endswith(".xcassets") for part in path.relative_to(base).parts[:-1]):
+            continue  # contents of an asset catalog are not separate resources
+        if path.suffix in RESOURCE_EXTS:
+            out.append(str(path.relative_to(ROOT)))
+    return out
 
 objects = {}          # id -> (isa, body-string, comment)
 
@@ -204,7 +222,7 @@ PROJECT_COMMON = {
     "SWIFT_EMIT_LOC_STRINGS": "YES",
     "SWIFT_STRICT_CONCURRENCY": "complete",
     "SWIFT_VERSION": SWIFT_VERSION,
-    "TARGETED_DEVICE_FAMILY": "1,2",
+    "TARGETED_DEVICE_FAMILY": "1",
     "CODE_SIGN_STYLE": "Automatic",
     "DEVELOPMENT_TEAM": "",
     "CURRENT_PROJECT_VERSION": "1",
@@ -240,7 +258,7 @@ def target_settings(target):
             "ENABLE_PREVIEWS": "YES",
             "INFOPLIST_FILE": "Horos/Resources/Info.plist",
             "LD_RUNPATH_SEARCH_PATHS": ["$(inherited)", "@executable_path/Frameworks"],
-            "PRODUCT_BUNDLE_IDENTIFIER": "com.horos.app",
+            "PRODUCT_BUNDLE_IDENTIFIER": BUNDLE_PREFIX,
             "PRODUCT_NAME": "$(TARGET_NAME)",
         }
     suffix = dict(EXTENSIONS)[target]
@@ -249,7 +267,7 @@ def target_settings(target):
         "CODE_SIGN_ENTITLEMENTS": f"{target}/{target}.entitlements",
         "INFOPLIST_FILE": f"{target}/Info.plist",
         "LD_RUNPATH_SEARCH_PATHS": ["$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks"],
-        "PRODUCT_BUNDLE_IDENTIFIER": f"com.horos.app.{suffix}",
+        "PRODUCT_BUNDLE_IDENTIFIER": f"{BUNDLE_PREFIX}.{suffix}",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "SKIP_INSTALL": "YES",
     }
@@ -284,7 +302,7 @@ def build_file(target, rel_path, comment_suffix, settings=None):
     ref = file_refs[rel_path] if rel_path in file_refs else rel_path  # product refs pass raw ids
     extra = f" settings = {{{settings}}};" if settings else ""
     add(bid, "PBXBuildFile", f"isa = PBXBuildFile; fileRef = {ref} /* {comment_suffix} */;{extra} ",
-        f"{comment_suffix} in {'Embed Foundation Extensions' if settings else ('Resources' if rel_path.endswith('.xcassets') else 'Sources')}")
+        f"{comment_suffix} in {'Embed Foundation Extensions' if settings else ('Resources' if rel_path.endswith(RESOURCE_EXTS) else 'Sources')}")
     return bid
 
 def phase(obj_id, isa, name, files, extra=""):
@@ -309,9 +327,7 @@ for target in all_targets:
     sources_phase = phase(uid("phase", "sources", target), "PBXSourcesBuildPhase", None, source_files)
     frameworks_phase = phase(uid("phase", "frameworks", target), "PBXFrameworksBuildPhase", None, [])
 
-    resources = []
-    if is_app:
-        resources.append(build_file(target, "Horos/Resources/Assets.xcassets", "Assets.xcassets"))
+    resources = [build_file(target, r, os.path.basename(r)) for r in resource_files(target) + resource_files(SHARED_DIR)]
     resources_phase = phase(uid("phase", "resources", target), "PBXResourcesBuildPhase", None, resources)
 
     phases = [sources_phase, frameworks_phase, resources_phase]
@@ -363,7 +379,7 @@ add(project_id, "PBXProject",
     f"\t\t\t\tTargetAttributes = {{\n{target_attrs}\t\t\t\t}};\n\t\t\t}};\n"
     f"\t\t\tbuildConfigurationList = {project_cfg_list} /* Build configuration list for PBXProject \"{PROJECT_NAME}\" */;\n"
     "\t\t\tcompatibilityVersion = \"Xcode 14.0\";\n\t\t\tdevelopmentRegion = en;\n\t\t\thasScannedForEncodings = 0;\n"
-    "\t\t\tknownRegions = (\n\t\t\t\ten,\n\t\t\t\tBase,\n\t\t\t);\n"
+    "\t\t\tknownRegions = (\n\t\t\t\ten,\n\t\t\t\tes,\n\t\t\t\tBase,\n\t\t\t);\n"
     f"\t\t\tmainGroup = {main_group};\n\t\t\tproductRefGroup = {products_group} /* Products */;\n"
     "\t\t\tprojectDirPath = \"\";\n\t\t\tprojectRoot = \"\";\n"
     f"\t\t\ttargets = (\n{targets_str}\t\t\t);\n\t\t",

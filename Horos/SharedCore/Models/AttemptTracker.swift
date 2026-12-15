@@ -8,9 +8,9 @@ enum BlockedTargetKind: String, Codable, Hashable, Sendable {
 
     var label: String {
         switch self {
-        case .application: return "App"
-        case .category: return "Category"
-        case .webDomain: return "Website"
+        case .application: return String(localized: "App")
+        case .category: return String(localized: "Category")
+        case .webDomain: return String(localized: "Website")
         }
     }
 }

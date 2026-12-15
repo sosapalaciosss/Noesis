@@ -24,15 +24,15 @@ struct ShieldEngine: Sendable {
         var errorDescription: String? {
             switch self {
             case .emptySelection:
-                return "Choose at least one app, category or website first."
+                return String(localized: "Choose at least one app, category or website first.")
             case .strictSessionLocked:
-                return "This is a strict session. The threshold stays closed until the timer runs out."
+                return String(localized: "This is a strict session. The threshold stays closed until the timer runs out.")
             case .scheduleTooShort:
-                return "Schedules must last at least \(HorosConstants.minimumScheduleMinutes) minutes."
+                return String(localized: "Schedules must last at least \(HorosConstants.minimumScheduleMinutes) minutes.")
             case .noDaysSelected:
-                return "Pick at least one day of the week."
+                return String(localized: "Pick at least one day of the week.")
             case .monitoringFailed(let reason):
-                return "Screen Time refused the schedule: \(reason)"
+                return String(localized: "Screen Time refused the schedule: \(reason)")
             }
         }
     }
@@ -57,11 +57,15 @@ struct ShieldEngine: Sendable {
     @discardableResult
     func startQuickSession(
         selection: FamilyActivitySelection,
+        previewAppIDs: [String] = [],
         duration: TimeInterval?,
         isStrict: Bool,
         now: Date = Date()
     ) throws -> QuickSessionState {
-        guard !FamilyActivitySelectionCoder.isEmpty(selection) else {
+        // Sample apps only count in the Simulator preview (dry run), where no
+        // real token can ever be picked.
+        let hasPreviewApps = dryRun && !previewAppIDs.isEmpty
+        guard !FamilyActivitySelectionCoder.isEmpty(selection) || hasPreviewApps else {
             throw EngineError.emptySelection
         }
 
@@ -72,7 +76,8 @@ struct ShieldEngine: Sendable {
             startTime: now,
             endTime: endTime,
             isStrict: isStrict && endTime != nil,
-            monitoringRegistered: false
+            monitoringRegistered: false,
+            previewAppIDs: hasPreviewApps ? previewAppIDs : []
         )
 
         apply(selection: selection, toStoreNamed: HorosConstants.Store.quickSession)

@@ -58,12 +58,12 @@ struct RitualsView: View {
                 }
             }
             .sheet(isPresented: $model.isCreatingProfile) {
-                ProfileEditorView(profile: nil) { draft in
+                ProfileEditorView(profile: nil, usesSampleApps: appState.engine.dryRun) { draft in
                     model.save(draft)
                 }
             }
             .sheet(item: $model.editingProfile) { profile in
-                ProfileEditorView(profile: profile, onSave: { draft in
+                ProfileEditorView(profile: profile, usesSampleApps: appState.engine.dryRun, onSave: { draft in
                     model.save(draft)
                 }, onDelete: {
                     model.delete(profile)
@@ -124,7 +124,7 @@ struct ProfileRowView: View {
                             .font(.headline)
                             .foregroundStyle(profile.isEnabled ? HorosPalette.textPrimary : HorosPalette.textSecondary)
                         if isActiveNow {
-                            HorosBadge(text: "Active")
+                            HorosBadge(text: String(localized: "Active"))
                         }
                         if profile.isStrict {
                             Image(systemName: isLocked ? "lock.fill" : "lock")
@@ -132,7 +132,7 @@ struct ProfileRowView: View {
                                 .foregroundStyle(HorosPalette.gold)
                         }
                     }
-                    Text("\(profile.formattedWindow()) · \(profile.daysOfWeek.summary)")
+                    Text(verbatim: "\(profile.formattedWindow()) · \(profile.daysOfWeek.summary)")
                         .font(.subheadline)
                         .foregroundStyle(HorosPalette.textSecondary)
                     Text(detailLine)
@@ -146,7 +146,7 @@ struct ProfileRowView: View {
             }
 
             if let failure {
-                Label(failure, systemImage: "exclamationmark.triangle")
+                Label { Text(verbatim: failure) } icon: { Image(systemName: "exclamationmark.triangle") }
                     .font(.caption)
                     .foregroundStyle(HorosPalette.danger)
             }
@@ -156,12 +156,14 @@ struct ProfileRowView: View {
     }
 
     private var detailLine: String {
-        var parts = [FamilyActivitySelectionCoder.summary(profile.activitySelection)]
+        var parts = [profile.previewAppIDs.isEmpty
+            ? FamilyActivitySelectionCoder.summary(profile.activitySelection)
+            : SampleAppCatalog.summary(profile.previewAppIDs)]
         if let allowance = profile.dailyAllowanceMinutes, allowance > 0 {
-            parts.append("\(DurationFormatter.spoken(minutes: allowance)) allowance")
+            parts.append(String(localized: "\(DurationFormatter.spoken(minutes: allowance)) allowance"))
         }
         if !isActiveNow, let next = profile.nextStart() {
-            parts.append("next \(next.formatted(.dateTime.weekday(.abbreviated).hour().minute()))")
+            parts.append(String(localized: "next \(next.formatted(.dateTime.weekday(.abbreviated).hour().minute()))"))
         }
         return parts.joined(separator: " · ")
     }

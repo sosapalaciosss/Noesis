@@ -51,9 +51,11 @@ enum FamilyActivitySelectionCoder {
         let apps = selection.applicationTokens.count
         let categories = selection.categoryTokens.count
         let domains = selection.webDomainTokens.count
-        if apps > 0 { parts.append("\(apps) app\(apps == 1 ? "" : "s")") }
-        if categories > 0 { parts.append("\(categories) categor\(categories == 1 ? "y" : "ies")") }
-        if domains > 0 { parts.append("\(domains) site\(domains == 1 ? "" : "s")") }
-        return parts.isEmpty ? "Nothing selected" : parts.joined(separator: " · ")
+        if apps > 0 { parts.append(apps == 1 ? String(localized: "1 app") : String(localized: "\(apps) apps")) }
+        if categories > 0 {
+            parts.append(categories == 1 ? String(localized: "1 category") : String(localized: "\(categories) categories"))
+        }
+        if domains > 0 { parts.append(domains == 1 ? String(localized: "1 site") : String(localized: "\(domains) sites")) }
+        return parts.isEmpty ? String(localized: "Nothing selected") : parts.joined(separator: " · ")
     }
 }

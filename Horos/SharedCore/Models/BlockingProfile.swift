@@ -21,6 +21,8 @@ struct BlockingProfile: Identifiable, Codable, Hashable {
     /// the allowance is consumed inside the window, then the shield rises.
     var dailyAllowanceMinutes: Int?
     var createdAt: Date
+    /// Simulator preview only: sample apps chosen in place of real tokens.
+    var previewAppIDs: [String]
 
     init(
         id: UUID = UUID(),
@@ -32,7 +34,8 @@ struct BlockingProfile: Identifiable, Codable, Hashable {
         isStrict: Bool = false,
         isEnabled: Bool = true,
         dailyAllowanceMinutes: Int? = nil,
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        previewAppIDs: [String] = []
     ) {
         self.id = id
         self.name = name
@@ -44,13 +47,14 @@ struct BlockingProfile: Identifiable, Codable, Hashable {
         self.isEnabled = isEnabled
         self.dailyAllowanceMinutes = dailyAllowanceMinutes
         self.createdAt = createdAt
+        self.previewAppIDs = previewAppIDs
     }
 
     // MARK: - Codable (selection wrapped in a plist blob)
 
     private enum CodingKeys: String, CodingKey {
         case id, name, activitySelectionData, daysOfWeek, startTime, endTime
-        case isStrict, isEnabled, dailyAllowanceMinutes, createdAt
+        case isStrict, isEnabled, dailyAllowanceMinutes, createdAt, previewAppIDs
     }
 
     init(from decoder: Decoder) throws {
@@ -66,6 +70,7 @@ struct BlockingProfile: Identifiable, Codable, Hashable {
         isEnabled = try container.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
         dailyAllowanceMinutes = try container.decodeIfPresent(Int.self, forKey: .dailyAllowanceMinutes)
         createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
+        previewAppIDs = try container.decodeIfPresent([String].self, forKey: .previewAppIDs) ?? []
     }
 
     func encode(to encoder: Encoder) throws {
@@ -80,6 +85,9 @@ struct BlockingProfile: Identifiable, Codable, Hashable {
         try container.encode(isEnabled, forKey: .isEnabled)
         try container.encodeIfPresent(dailyAllowanceMinutes, forKey: .dailyAllowanceMinutes)
         try container.encode(createdAt, forKey: .createdAt)
+        if !previewAppIDs.isEmpty {
+            try container.encode(previewAppIDs, forKey: .previewAppIDs)
+        }
     }
 
     // MARK: - Hashable
@@ -94,6 +102,7 @@ struct BlockingProfile: Identifiable, Codable, Hashable {
             && lhs.isEnabled == rhs.isEnabled
             && lhs.dailyAllowanceMinutes == rhs.dailyAllowanceMinutes
             && lhs.createdAt == rhs.createdAt
+            && lhs.previewAppIDs == rhs.previewAppIDs
             && FamilyActivitySelectionCoder.isEqual(lhs.activitySelection, rhs.activitySelection)
     }
 
@@ -111,13 +120,15 @@ struct BlockingProfile: Identifiable, Codable, Hashable {
         spansMidnight ? (24 * 60 - startMinutes + endMinutes) : (endMinutes - startMinutes)
     }
 
-    var hasSelection: Bool { !FamilyActivitySelectionCoder.isEmpty(activitySelection) }
+    var hasSelection: Bool {
+        !FamilyActivitySelectionCoder.isEmpty(activitySelection) || !previewAppIDs.isEmpty
+    }
     var hasAllowance: Bool { (dailyAllowanceMinutes ?? 0) > 0 }
 
     /// Changes whenever anything that affects the registered schedule changes.
     var scheduleSignature: String {
         let selectionHash = TokenHasher.fnv1a(FamilyActivitySelectionCoder.encode(activitySelection))
-        return "\(startMinutes)-\(endMinutes)-\(dailyAllowanceMinutes ?? 0)-\(selectionHash)"
+        return "\(startMinutes)-\(endMinutes)-\(dailyAllowanceMinutes ?? 0)-\(selectionHash)-\(previewAppIDs.count)"
     }
 
     var scheduleIsValid: Bool {

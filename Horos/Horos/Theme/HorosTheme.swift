@@ -100,6 +100,15 @@ struct ChipButtonStyle: ButtonStyle {
     }
 }
 
+// MARK: - Localization
+
+/// Looks a fixed English phrase up in the string catalog. Components below
+/// take plain `String`s (so already-localized, dynamic text can be passed
+/// too); literals are translated here, anything else passes through as-is.
+func loc(_ text: String) -> String {
+    NSLocalizedString(text, comment: "")
+}
+
 // MARK: - Typography helpers
 
 @MainActor
@@ -109,12 +118,12 @@ struct SectionHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title.uppercased())
+            Text(verbatim: loc(title).uppercased())
                 .font(.caption.weight(.semibold))
                 .tracking(1.4)
                 .foregroundStyle(HorosPalette.textSecondary)
             if let subtitle {
-                Text(subtitle)
+                Text(verbatim: loc(subtitle))
                     .font(.footnote)
                     .foregroundStyle(HorosPalette.textTertiary)
             }
@@ -139,7 +148,7 @@ struct StatTile: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(accent)
                 }
-                Text(title.uppercased())
+                Text(verbatim: loc(title).uppercased())
                     .font(.caption2.weight(.semibold))
                     .tracking(1.2)
                     .foregroundStyle(HorosPalette.textSecondary)
@@ -151,7 +160,7 @@ struct StatTile: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             if let caption {
-                Text(caption)
+                Text(verbatim: loc(caption))
                     .font(.caption)
                     .foregroundStyle(HorosPalette.textTertiary)
                     .lineLimit(2)
@@ -177,7 +186,7 @@ struct HorosBadge: View {
     var color: Color = HorosPalette.gold
 
     var body: some View {
-        Text(text.uppercased())
+        Text(verbatim: loc(text).uppercased())
             .font(.caption2.weight(.bold))
             .tracking(1)
             .foregroundStyle(color)

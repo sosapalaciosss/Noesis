@@ -85,7 +85,7 @@ final class AuthorizationViewModel {
             refresh()
             if status != .approved {
                 alert = AlertState(
-                    title: "Screen Time access needed",
+                    title: String(localized: "Screen Time access needed"),
                     message: error.localizedDescription
                 )
             }

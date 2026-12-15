@@ -12,7 +12,7 @@ struct ScreenTimeReportCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: "Screen time", subtitle: "Real usage for \(selectionSummary.lowercased()) · last 7 days")
+            SectionHeader(title: "Screen time", subtitle: String(localized: "Real usage for \(selectionSummary.lowercased()) · last 7 days"))
             if isPreview {
                 PreviewScreenTimeView()
             } else {

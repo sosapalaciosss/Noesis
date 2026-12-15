@@ -13,6 +13,9 @@ struct QuickSessionState: Codable, Equatable {
     /// True when a `DeviceActivitySchedule` was registered so the monitor
     /// extension can lift the shield even if the app is terminated.
     var monitoringRegistered: Bool
+    /// Simulator preview only: identifiers of the sample apps chosen in
+    /// place of real Screen Time tokens (see `SampleAppCatalog`).
+    var previewAppIDs: [String]
 
     init(
         isActive: Bool = false,
@@ -20,7 +23,8 @@ struct QuickSessionState: Codable, Equatable {
         startTime: Date? = nil,
         endTime: Date? = nil,
         isStrict: Bool = false,
-        monitoringRegistered: Bool = false
+        monitoringRegistered: Bool = false,
+        previewAppIDs: [String] = []
     ) {
         self.isActive = isActive
         self.selectedApps = selectedApps
@@ -28,6 +32,7 @@ struct QuickSessionState: Codable, Equatable {
         self.endTime = endTime
         self.isStrict = isStrict
         self.monitoringRegistered = monitoringRegistered
+        self.previewAppIDs = previewAppIDs
     }
 
     /// Computed rather than stored so no global of a possibly non-Sendable type exists.
@@ -60,7 +65,7 @@ struct QuickSessionState: Codable, Equatable {
     // MARK: - Codable (selection wrapped in a plist blob)
 
     private enum CodingKeys: String, CodingKey {
-        case isActive, selectedAppsData, startTime, endTime, isStrict, monitoringRegistered
+        case isActive, selectedAppsData, startTime, endTime, isStrict, monitoringRegistered, previewAppIDs
     }
 
     init(from decoder: Decoder) throws {
@@ -72,6 +77,7 @@ struct QuickSessionState: Codable, Equatable {
         endTime = try container.decodeIfPresent(Date.self, forKey: .endTime)
         isStrict = try container.decodeIfPresent(Bool.self, forKey: .isStrict) ?? false
         monitoringRegistered = try container.decodeIfPresent(Bool.self, forKey: .monitoringRegistered) ?? false
+        previewAppIDs = try container.decodeIfPresent([String].self, forKey: .previewAppIDs) ?? []
     }
 
     func encode(to encoder: Encoder) throws {
@@ -82,6 +88,9 @@ struct QuickSessionState: Codable, Equatable {
         try container.encodeIfPresent(endTime, forKey: .endTime)
         try container.encode(isStrict, forKey: .isStrict)
         try container.encode(monitoringRegistered, forKey: .monitoringRegistered)
+        if !previewAppIDs.isEmpty {
+            try container.encode(previewAppIDs, forKey: .previewAppIDs)
+        }
     }
 
     static func == (lhs: QuickSessionState, rhs: QuickSessionState) -> Bool {
@@ -90,6 +99,7 @@ struct QuickSessionState: Codable, Equatable {
             && lhs.endTime == rhs.endTime
             && lhs.isStrict == rhs.isStrict
             && lhs.monitoringRegistered == rhs.monitoringRegistered
+            && lhs.previewAppIDs == rhs.previewAppIDs
             && FamilyActivitySelectionCoder.isEqual(lhs.selectedApps, rhs.selectedApps)
     }
 }

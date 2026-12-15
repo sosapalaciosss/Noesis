@@ -52,10 +52,10 @@ enum Weekday: Int, Codable, CaseIterable, Hashable, Sendable, Identifiable {
 extension Set where Element == Weekday {
     /// Human readable summary such as "Every day", "Weekdays", "Mon, Wed, Fri".
     var summary: String {
-        if self == Weekday.everyDay { return "Every day" }
-        if self == Weekday.workdays { return "Weekdays" }
-        if self == Weekday.weekend { return "Weekends" }
-        if isEmpty { return "No days" }
+        if self == Weekday.everyDay { return String(localized: "Every day") }
+        if self == Weekday.workdays { return String(localized: "Weekdays") }
+        if self == Weekday.weekend { return String(localized: "Weekends") }
+        if isEmpty { return String(localized: "No days") }
         return Weekday.localeOrdered()
             .filter { contains($0) }
             .map { $0.shortSymbol() }

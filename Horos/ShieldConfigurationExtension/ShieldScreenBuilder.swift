@@ -22,9 +22,9 @@ enum ShieldScreenBuilder {
         let icon = UIImage(systemName: "shield.lefthalf.filled", withConfiguration: symbolConfiguration)?
             .withTintColor(gold, renderingMode: .alwaysOriginal)
 
-        let title = ShieldConfiguration.Label(text: "HOROS", color: gold)
+        let title = ShieldConfiguration.Label(text: ShieldCopy.title, color: gold)
         let subtitle = ShieldConfiguration.Label(
-            text: subtitleText(
+            text: ShieldCopy.subtitle(
                 targetName: targetName,
                 kind: kind,
                 attemptsToday: attemptsToday,
@@ -42,54 +42,9 @@ enum ShieldScreenBuilder {
             icon: icon,
             title: title,
             subtitle: subtitle,
-            primaryButtonLabel: ShieldConfiguration.Label(text: "Hold the line", color: black),
+            primaryButtonLabel: ShieldConfiguration.Label(text: ShieldCopy.primaryButton, color: black),
             primaryButtonBackgroundColor: gold,
-            secondaryButtonLabel: ShieldConfiguration.Label(text: "Return to stillness", color: white)
+            secondaryButtonLabel: ShieldConfiguration.Label(text: ShieldCopy.secondaryButton, color: white)
         )
-    }
-
-    private static func subtitleText(
-        targetName: String?,
-        kind: BlockedTargetKind,
-        attemptsToday: Int,
-        attemptsForTarget: Int,
-        streak: Int,
-        session: QuickSessionState,
-        now: Date
-    ) -> String {
-        let fallback = kind == .webDomain ? "This site" : "This app"
-        let name: String
-        if let targetName, !targetName.isEmpty {
-            name = targetName
-        } else {
-            name = fallback
-        }
-        var lines: [String] = []
-        lines.append("\(name) lies beyond the threshold.")
-
-        switch attemptsToday {
-        case 0:
-            lines.append("This is your first attempt to cross this boundary today.")
-        case 1:
-            lines.append("You have tried to cross this boundary 1 time today.")
-        default:
-            lines.append("You have tried to cross this boundary \(attemptsToday) times today.")
-        }
-
-        if attemptsForTarget > 0, attemptsForTarget != attemptsToday {
-            lines.append("\(attemptsForTarget) of them were for \(name).")
-        }
-
-        if session.isActive, let remaining = session.remaining(at: now) {
-            lines.append("Quick session ends in \(DurationFormatter.compact(remaining)).")
-        } else if session.isActive, session.isIndefinite {
-            lines.append("A quick session is running until you end it.")
-        }
-
-        if streak > 1 {
-            lines.append("Streak: \(streak) days of sovereignty.")
-        }
-
-        return lines.joined(separator: "\n")
     }
 }

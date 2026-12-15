@@ -17,18 +17,18 @@ enum QuickDuration: Hashable, Identifiable, CaseIterable {
         case .fifteenMinutes: return "15m"
         case .thirtyMinutes: return "30m"
         case .oneHour: return "1h"
-        case .custom: return "Custom"
+        case .custom: return String(localized: "Custom")
         case .indefinite: return "∞"
         }
     }
 
     var accessibilityLabel: String {
         switch self {
-        case .fifteenMinutes: return "Fifteen minutes"
-        case .thirtyMinutes: return "Thirty minutes"
-        case .oneHour: return "One hour"
-        case .custom: return "Custom duration"
-        case .indefinite: return "Until I stop it"
+        case .fifteenMinutes: return String(localized: "Fifteen minutes")
+        case .thirtyMinutes: return String(localized: "Thirty minutes")
+        case .oneHour: return String(localized: "One hour")
+        case .custom: return String(localized: "Custom duration")
+        case .indefinite: return String(localized: "Until I stop it")
         }
     }
 
@@ -48,6 +48,10 @@ enum QuickDuration: Hashable, Identifiable, CaseIterable {
 @Observable
 final class QuickSessionViewModel {
     var selection = FamilyActivitySelection()
+    /// Sample apps picked in Simulator preview mode (see `SampleAppCatalog`).
+    var previewAppIDs: [String] = []
+    /// The sample app whose simulated shield is on screen.
+    var shieldPreviewApp: SampleApp?
     var duration: QuickDuration = .thirtyMinutes
     var customMinutes: Int = 45
     var isStrict = false
@@ -73,8 +77,13 @@ final class QuickSessionViewModel {
         set { if !newValue { alert = nil } }
     }
 
-    var hasSelection: Bool { !FamilyActivitySelectionCoder.isEmpty(selection) }
-    var selectionSummary: String { FamilyActivitySelectionCoder.summary(selection) }
+    /// True in the Simulator: Apple's picker is empty there, so the sample
+    /// picker and the simulated shield take its place.
+    var usesSampleApps: Bool { engine.dryRun }
+
+    var hasSelection: Bool {
+        !FamilyActivitySelectionCoder.isEmpty(selection) || (usesSampleApps && !previewAppIDs.isEmpty)
+    }
 
     var plannedMinutes: Int? { duration.minutes(custom: customMinutes) }
 
@@ -93,16 +102,16 @@ final class QuickSessionViewModel {
     }
 
     var countdownCaption: String {
-        if state.isIndefinite { return "elapsed · until you end it" }
+        if state.isIndefinite { return String(localized: "elapsed · until you end it") }
         if let end = state.endTime {
-            return "ends at \(end.formatted(date: .omitted, time: .shortened))"
+            return String(localized: "ends at \(end.formatted(date: .omitted, time: .shortened))")
         }
         return ""
     }
 
     var monitoringNote: String? {
         guard state.isActive, !state.isIndefinite, !state.monitoringRegistered else { return nil }
-        return "Sessions under \(HorosConstants.minimumScheduleMinutes) minutes are released when you reopen HOROS after the timer ends."
+        return String(localized: "Sessions under \(HorosConstants.minimumScheduleMinutes) minutes are released when you reopen HOROS after the timer ends.")
     }
 
     // MARK: - Actions
@@ -112,6 +121,7 @@ final class QuickSessionViewModel {
         state = storage.quickSession
         if state.isActive {
             selection = state.selectedApps
+            previewAppIDs = state.previewAppIDs
         }
     }
 
@@ -128,6 +138,7 @@ final class QuickSessionViewModel {
         do {
             state = try engine.startQuickSession(
                 selection: selection,
+                previewAppIDs: usesSampleApps ? previewAppIDs : [],
                 duration: durationInterval,
                 isStrict: isStrict && strictModeAvailable
             )
@@ -142,12 +153,13 @@ final class QuickSessionViewModel {
             state = try engine.stopQuickSession()
             now = Date()
         } catch {
-            alert = AlertState(title: "Strict session", message: error.localizedDescription)
+            alert = AlertState(title: String(localized: "Strict session"), message: error.localizedDescription)
         }
     }
 
     func clearSelection() {
         selection = FamilyActivitySelection()
+        previewAppIDs = []
     }
 
     func updateCustomMinutes(_ value: Int) {

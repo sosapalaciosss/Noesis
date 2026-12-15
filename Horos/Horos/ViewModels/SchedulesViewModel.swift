@@ -46,20 +46,20 @@ final class SchedulesViewModel {
     func save(_ profile: BlockingProfile) {
         var normalized = profile
         normalized.name = profile.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        if normalized.name.isEmpty { normalized.name = "Untitled ritual" }
+        if normalized.name.isEmpty { normalized.name = String(localized: "Untitled ritual") }
 
         do {
             try engine.validate(normalized)
         } catch {
-            alert = AlertState(title: "Cannot save ritual", message: error.localizedDescription)
+            alert = AlertState(title: String(localized: "Cannot save ritual"), message: error.localizedDescription)
             return
         }
 
         if let existing = storage.profile(id: normalized.id), isLockedByStrictMode(existing),
            existing != normalized {
             alert = AlertState(
-                title: "Strict ritual",
-                message: "\(existing.name) is strict and currently active. It can be edited once its window closes."
+                title: String(localized: "Strict ritual"),
+                message: String(localized: "\(existing.name) is strict and currently active. It can be edited once its window closes.")
             )
             return
         }
@@ -72,8 +72,8 @@ final class SchedulesViewModel {
         guard var current = storage.profile(id: profile.id) else { return }
         if current.isEnabled, isLockedByStrictMode(current) {
             alert = AlertState(
-                title: "Strict ritual",
-                message: "\(current.name) is strict and currently active. It cannot be paused until \(BlockingProfile.format(current.endTime))."
+                title: String(localized: "Strict ritual"),
+                message: String(localized: "\(current.name) is strict and currently active. It cannot be paused until \(BlockingProfile.format(current.endTime)).")
             )
             load()
             return
@@ -87,8 +87,8 @@ final class SchedulesViewModel {
         guard let current = storage.profile(id: profile.id) else { return }
         if isLockedByStrictMode(current) {
             alert = AlertState(
-                title: "Strict ritual",
-                message: "\(current.name) is strict and currently active. Delete it once its window closes."
+                title: String(localized: "Strict ritual"),
+                message: String(localized: "\(current.name) is strict and currently active. Delete it once its window closes.")
             )
             return
         }
@@ -121,9 +121,9 @@ final class SchedulesViewModel {
         }
         load()
         if let first = failures.first {
-            let name = profiles.first { $0.id == first.key }?.name ?? "A ritual"
+            let name = profiles.first { $0.id == first.key }?.name ?? String(localized: "A ritual")
             alert = AlertState(
-                title: "Schedule not registered",
+                title: String(localized: "Schedule not registered"),
                 message: "\(name): \(first.value.localizedDescription)"
             )
         }

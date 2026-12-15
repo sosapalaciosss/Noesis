@@ -5,9 +5,9 @@ import Foundation
 /// DeviceActivity names, Darwin notifications) lives here so the five targets
 /// can never drift apart.
 enum HorosConstants {
-    static let appGroupID = "group.com.horos.shared"
-    static let mainBundleID = "com.horos.app"
-    static let logSubsystem = "com.horos.app"
+    static let appGroupID = "group.com.sosapalacios.horos"
+    static let mainBundleID = "com.sosapalacios.horos"
+    static let logSubsystem = "com.sosapalacios.horos"
 
     /// Named `ManagedSettingsStore`s. Each shield source owns its own store so
     /// overlapping sessions never clobber each other's settings.
@@ -57,6 +57,14 @@ enum HorosConstants {
         static let attemptsDidChange = "com.horos.darwin.attemptsDidChange"
         static let sessionDidChange = "com.horos.darwin.sessionDidChange"
     }
+
+    /// Public contact shown in Privacy & About. FILL IN before submitting
+    /// (see APP_STORE.md). Left empty, the row is simply hidden.
+    static let supportEmail = ""
+    /// Public URL of the privacy policy (the same address you enter in App
+    /// Store Connect). FILL IN before submitting. Empty hides the link; the
+    /// full policy text is always shown inside the app.
+    static let privacyPolicyURL = ""
 
     /// DeviceActivity refuses schedules shorter than 15 minutes.
     static let minimumScheduleMinutes = 15
